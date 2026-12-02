@@ -1,0 +1,131 @@
+# Para Silvia
+
+Calendario de adviento personalizado: 31 días de poemas y frases, con una carta final el 31 de diciembre. Cada puerta se abre automáticamente a las 00:00 (hora local) del día correspondiente.
+
+## Estructura
+
+```text
+index.html                  Página principal
+styles.css                  Diseño
+app.js                      Desbloqueo por fecha, modal, música y nieve
+data.js                     Poemas, frases y carta final (editable)
+assets/fotos/foto1.jpg…     Fotos optimizadas para la web
+assets/audio.mp3            Música de fondo
+scripts/optimize_images.py  Script para regenerar las fotos optimizadas
+favicon.svg
+robots.txt
+```
+
+## Ver en local
+
+Puedes abrir `index.html` directamente con doble clic. Si prefieres un servidor local:
+
+```bash
+python -m http.server 8000
+```
+
+Y entra en `http://localhost:8000`.
+
+### Modo vista previa
+
+Añade `?preview=1` a la URL:
+
+```text
+http://localhost:8000/?preview=1
+```
+
+Este modo abre todas las puertas, muestra el aviso «Vista previa» y salta la portada. Úsalo para revisar todos los días antes de compartir el enlace normal.
+
+También puedes abrir directamente un día concreto:
+
+```text
+http://localhost:8000/?preview=1&day=31
+```
+
+## Editar los textos
+
+Abre `data.js`. Cada día tiene:
+
+```js
+{
+  dia: 1,
+  tipo: "poema", // "poema" o "frase"
+  foto: "assets/fotos/foto1.jpg",
+  texto: [
+    "Primer verso",
+    "Segundo verso"
+  ]
+}
+```
+
+El día 31 es especial y usa `carta`:
+
+```js
+{
+  dia: 31,
+  tipo: "carta",
+  foto: "assets/fotos/foto31.jpg",
+  carta: {
+    titulo: "Para ti, en el último día del año",
+    parrafos: ["...", "..."],
+    firma: "Tuyo, Molero."
+  }
+}
+```
+
+También puedes cambiar el año del calendario en `anio: 2026`. El desbloqueo se calcula siempre con la hora local del dispositivo.
+
+## Fotos y música
+
+Las fotos originales de `img/` **no se suben al repositorio**: pesan 224 MB y GitHub rechaza archivos de más de 100 MB. En su lugar se usan las versiones optimizadas de `assets/fotos/`.
+
+Si quieres cambiar alguna foto:
+
+1. Coloca la nueva foto en `img/` con el nombre `fotoN.png`, `fotoN.jpg` o similar.
+2. Ejecuta:
+
+```bash
+python scripts/optimize_images.py
+```
+
+El script necesita Pillow (`pip install Pillow`). Si encuentra un HEIC con extensión `.png`, intentará convertirlo con ffmpeg. Genera de nuevo `assets/fotos/foto1.jpg` … `foto31.jpg` y copia `audio.mp3` a `assets/audio.mp3`.
+
+También puedes sustituir directamente un archivo de `assets/fotos/` por otro JPG con el mismo nombre.
+
+## Publicar en GitHub + Vercel
+
+1. Crea un repositorio vacío en GitHub (por ejemplo, `para-silvia`). No marques la opción de añadir un README.
+2. Esta carpeta ya tiene un repositorio local con el primer commit. Conéctala y súbela:
+
+```bash
+git remote add origin https://github.com/TU-USUARIO/para-silvia.git
+git branch -M main
+git push -u origin main
+```
+
+Si la carpeta no tuviera `.git` (por ejemplo, si la copiaste sin historial), inicialízala antes:
+
+```bash
+git init
+git add .
+git commit -m "Para Silvia: calendario de poemas"
+git branch -M main
+```
+
+3. Entra en [Vercel](https://vercel.com) → **Add New… → Project** → importa el repositorio.
+4. Configuración:
+   - **Framework Preset:** Other
+   - **Build Command:** vacío
+   - **Output Directory:** `.` (o déjalo por defecto)
+5. Pulsa **Deploy**. Vercel te dará una URL del tipo `https://para-silvia.vercel.app`.
+
+Cada `git push` actualizará la web automáticamente.
+
+> Importante: no hagas `git add -f img/` ni subas las fotos originales. El `.gitignore` ya las excluye. Si alguna vez ves que Git intenta incluir `img/`, revisa que estés usando el `.gitignore` de este proyecto.
+
+## Notas
+
+- La web lleva `noindex, nofollow` y un `robots.txt` que bloquea a los buscadores. El enlace es público para quien lo tenga, pero no aparecerá en Google.
+- El desbloqueo es en el navegador (hora local). No hay servidor ni base de datos.
+- La música empieza al pulsar **Comenzar** y se puede silenciar con el botón flotante.
+- El calendario está pensado para diciembre de 2026. Si lo abres después de esa fecha, todas las puertas aparecerán abiertas.

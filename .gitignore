@@ -1,0 +1,14 @@
+# Fotos originales: pesan 224 MB y GitHub no admite archivos de más de 100 MB.
+/img/
+/audio.mp3
+
+# Dependencias y archivos temporales
+/node_modules/
+/scripts/__pycache__/
+__pycache__/
+.DS_Store
+Thumbs.db
+*.zip
+
+# Vercel
+/.vercel/
