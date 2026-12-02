@@ -198,8 +198,8 @@ window.CALENDARIO = {
       tipo: "poema",
       foto: "assets/fotos/foto19.jpg",
       texto: [
-        "Me gusta tu risa de lunes,",
-        "tu voz de madrugada,",
+        "Tienes una risa de lunes,",
+        "y una voz de madrugada,",
         "y esa manía tuya",
         "de hacerme sentir",
         "que el mundo cabe en tu mano."
@@ -229,7 +229,7 @@ window.CALENDARIO = {
       tipo: "frase",
       foto: "assets/fotos/foto22.jpg",
       texto: [
-        "Hay personas que llegan para quedarse; tú llegaste para quedarte bonito."
+        "Hay personas que llegan para quedarse; tú llegaste para hacerlo todo más bonito."
       ]
     },
     {
@@ -297,8 +297,7 @@ window.CALENDARIO = {
       tipo: "poema",
       foto: "assets/fotos/foto29.jpg",
       texto: [
-        "Me gusta que seas",
-        "mi sitio favorito",
+        "Eres mi sitio favorito",
         "incluso cuando no sé",
         "dónde quiero estar."
       ]
