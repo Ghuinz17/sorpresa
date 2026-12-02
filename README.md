@@ -95,6 +95,9 @@ También puedes sustituir directamente un archivo de `assets/fotos/` por otro JP
 ## Publicar en GitHub + Vercel
 
 1. Crea un repositorio vacío en GitHub (por ejemplo, `para-silvia`). No marques la opción de añadir un README.
+
+> Si prefieres que el código y las fotos no estén públicos en GitHub, crea el repositorio como **privado**. Vercel puede importarlo igualmente. La web desplegada seguirá siendo accesible para quien tenga el enlace, pero no aparecerá en Google.
+
 2. Esta carpeta ya tiene un repositorio local con el primer commit. Conéctala y súbela:
 
 ```bash
