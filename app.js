@@ -138,6 +138,8 @@
     DATA.dias.forEach((item) => {
       const unlocked = isUnlocked(item.dia);
       const isLetter = item.tipo === "carta";
+      const today = isToday(item.dia);
+      const hasSeen = unlocked && !isLetter && seen.has(item.dia);
       const card = document.createElement("button");
 
       card.type = "button";
@@ -145,11 +147,13 @@
       card.className = "day-card";
       card.classList.add(unlocked ? "day-card--open" : "day-card--locked");
       if (isLetter) card.classList.add("day-card--letter");
-      if (isToday(item.dia)) card.classList.add("day-card--today");
+      if (today) card.classList.add("day-card--today");
 
       let aria = `Día ${item.dia}`;
       if (isLetter) aria += ": carta final";
+      if (today) aria += ", hoy";
       aria += unlocked ? ": abrir" : ": bloqueado";
+      if (hasSeen) aria += ", ya visto";
       card.setAttribute("aria-label", aria);
 
       const number = document.createElement("span");
@@ -174,7 +178,7 @@
       }
       card.appendChild(label);
 
-      if (unlocked && !isLetter && seen.has(item.dia)) {
+      if (hasSeen) {
         card.appendChild(createSeenHeart());
       }
 
@@ -282,7 +286,7 @@
     modalText.replaceChildren();
 
     if (isLetter && item.carta) {
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = item.carta.titulo;
       modalText.appendChild(title);
 
@@ -369,8 +373,15 @@
 
     if (day === 31) return;
     const card = calendarEl.querySelector(`.day-card[data-day="${day}"]`);
-    if (card && !card.querySelector(".day-card__seen")) {
+    if (!card) return;
+
+    if (!card.querySelector(".day-card__seen")) {
       card.appendChild(createSeenHeart());
+    }
+
+    const label = card.getAttribute("aria-label");
+    if (label && !label.includes("ya visto")) {
+      card.setAttribute("aria-label", `${label}, ya visto`);
     }
   }
 
