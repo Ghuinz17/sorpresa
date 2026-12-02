@@ -44,7 +44,7 @@ http://localhost:8000/?preview=1&day=31
 
 ## Editar los textos
 
-Abre `data.js`. Cada día tiene:
+Abre `data.js`. En la cabecera puedes cambiar `anio`, `titulo`, `subtitulo` y `musica`. Cada día tiene:
 
 ```js
 {
@@ -73,7 +73,7 @@ El día 31 es especial y usa `carta`:
 }
 ```
 
-También puedes cambiar el año del calendario en `anio: 2026`. El desbloqueo se calcula siempre con la hora local del dispositivo.
+El desbloqueo se calcula siempre con la hora local del dispositivo.
 
 ## Fotos y música
 

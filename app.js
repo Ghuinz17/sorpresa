@@ -37,6 +37,9 @@
 
   const YEAR = Number(DATA.anio) || new Date().getFullYear();
   const TOTAL = DATA.dias.length;
+  const TITLE = DATA.titulo || "Para Silvia";
+  const SUBTITLE = DATA.subtitulo || "31 días de poemas y frases para ti";
+  const MUSIC_SRC = DATA.musica || "assets/audio.mp3";
   const PARAMS = new URLSearchParams(window.location.search);
   const PREVIEW = PARAMS.get("preview") === "1";
   const PREVIEW_DAY = Number(PARAMS.get("day"));
@@ -622,6 +625,33 @@
   });
 
   /* ---------- Arranque ---------- */
+
+  function applyContentMeta() {
+    document.title = TITLE;
+    document.querySelectorAll("[data-titulo]").forEach((el) => {
+      el.textContent = TITLE;
+    });
+    document.querySelectorAll("[data-subtitulo]").forEach((el) => {
+      el.textContent = SUBTITLE;
+    });
+    document.querySelectorAll("[data-anio]").forEach((el) => {
+      el.textContent = `Diciembre ${YEAR}`;
+    });
+    document.querySelectorAll("[data-footer]").forEach((el) => {
+      el.textContent = `Hecho con amor para ti · Diciembre ${YEAR}`;
+    });
+
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute("content", SUBTITLE);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", TITLE);
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute("content", SUBTITLE);
+
+    if (MUSIC_SRC) music.src = MUSIC_SRC;
+  }
+
+  applyContentMeta();
 
   if (PREVIEW) {
     previewBadge.hidden = false;
