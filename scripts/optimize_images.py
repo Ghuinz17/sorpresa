@@ -12,6 +12,9 @@ Genera:
 Para regenerar solo las miniaturas sin tocar las fotos grandes:
     python scripts/optimize_images.py --solo-miniaturas
 
+Para actualizar un solo día (foto optimizada y su miniatura):
+    python scripts/optimize_images.py --dia 31
+
 Las fotos originales no se modifican ni se suben a GitHub.
 """
 
@@ -179,12 +182,31 @@ def generate_thumbnails() -> None:
         print(f"  AVISO: faltan fotos optimizadas para los días: {days}")
 
 
+def parse_single_day() -> int | None:
+    """Devuelve el día indicado con --dia N, None si no se usó, o -1 si es inválido."""
+    if "--dia" not in sys.argv:
+        return None
+
+    try:
+        position = sys.argv.index("--dia")
+        day = int(sys.argv[position + 1])
+    except (IndexError, ValueError):
+        return -1
+
+    return day if 1 <= day <= 31 else -1
+
+
 def main() -> None:
     Image.MAX_IMAGE_PIXELS = None
 
     if "--solo-miniaturas" in sys.argv:
         generate_thumbnails()
         print("Listo. Revisa assets/fotos/mini/ antes de subir el repositorio.")
+        return
+
+    single_day = parse_single_day()
+    if single_day == -1:
+        print("Uso: python scripts/optimize_images.py --dia N  (N entre 1 y 31)")
         return
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -195,11 +217,19 @@ def main() -> None:
         print("No se encontraron fotos con nombres foto1, foto2, ... en img/")
         return
 
-    print(f"Optimizando {len(photos)} fotos a máximo {MAX_SIZE}px y JPEG q{QUALITY}...\n")
+    days = [single_day] if single_day is not None else list(range(1, 32))
+    if single_day is not None:
+        print(
+            f"Optimizando solo la foto del día {single_day} "
+            f"a máximo {MAX_SIZE}px y JPEG q{QUALITY}...\n"
+        )
+    else:
+        print(f"Optimizando {len(photos)} fotos a máximo {MAX_SIZE}px y JPEG q{QUALITY}...\n")
 
     total_bytes = 0
+    updated_days: list[int] = []
     with tempfile.TemporaryDirectory(prefix="calendario_") as temp_dir:
-        for day in range(1, 32):
+        for day in days:
             source = photos.get(day)
             destination = OUTPUT_DIR / f"foto{day}.jpg"
 
@@ -212,12 +242,28 @@ def main() -> None:
                 width, height = optimize_photo(source, destination, temp_dir)
                 output_kb = destination.stat().st_size / 1024
                 total_bytes += destination.stat().st_size
+                updated_days.append(day)
                 print(
                     f"  día {day:02d}: {source.name:<12} "
                     f"{original_kb:>8.0f} KB -> {output_kb:>6.0f} KB  ({width}x{height})"
                 )
             except Exception as exc:  # noqa: BLE001
                 print(f"  ERROR con {source.name}: {exc}")
+
+    if single_day is not None:
+        if single_day in updated_days:
+            THUMB_DIR.mkdir(parents=True, exist_ok=True)
+            optimized = OUTPUT_DIR / f"foto{single_day}.jpg"
+            thumb = THUMB_DIR / f"foto{single_day}.jpg"
+            width, height = create_thumbnail(optimized, thumb)
+            print(
+                f"\nMiniatura actualizada: {thumb.relative_to(ROOT)} "
+                f"({width}x{height}, {thumb.stat().st_size / 1024:.0f} KB)"
+            )
+            print("Listo. Revisa assets/fotos/ y assets/fotos/mini/ antes de subir el repositorio.")
+        else:
+            print(f"\nNo se pudo actualizar la foto del día {single_day}.")
+        return
 
     if AUDIO_SOURCE.exists():
         shutil.copy2(AUDIO_SOURCE, AUDIO_OUTPUT)

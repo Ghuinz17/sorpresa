@@ -106,7 +106,18 @@ Si solo quieres regenerar las miniaturas (por ejemplo, tras cambiar una foto gra
 python scripts/optimize_images.py --solo-miniaturas
 ```
 
-También puedes sustituir directamente un archivo de `assets/fotos/` por otro JPG con el mismo nombre.
+Si solo quieres cambiar una foto (por ejemplo, la del día 31):
+
+1. Coloca la nueva foto en `img/` como `foto31.png`, `foto31.jpg` o similar.
+2. Ejecuta:
+
+```bash
+python scripts/optimize_images.py --dia 31
+```
+
+Eso actualiza únicamente `assets/fotos/foto31.jpg` y su miniatura `assets/fotos/mini/foto31.jpg`.
+
+También puedes sustituir directamente un archivo de `assets/fotos/` por otro JPG con el mismo nombre (y después regenerar solo las miniaturas con `--solo-miniaturas`).
 
 ## Publicar en GitHub + Vercel
 
