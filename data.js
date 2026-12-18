@@ -10,6 +10,8 @@
    El día 31 usa "carta" en lugar de "texto" y muestra una galería
    con todas las fotos del calendario en el orden de los días.
    Dentro de un párrafo puedes usar \n para forzar un salto de línea.
+   Cada párrafo puede ser un texto normal o un objeto
+   { texto: "...", destacado: true } para mostrarlo más grande.
    ============================================================ */
 
 window.CALENDARIO = {
@@ -324,8 +326,15 @@ window.CALENDARIO = {
           "Día 1 de enero de 2027 quiero recordar nuestros inicios esos primeros contactos que tuvimos, lo que nunca olvidaremos ninguno de los dos el \"Un valo?\" ese mensaje que nos hizo estar aquí y ser quienes somos. Desde entonces cada día fue una aventura alocada y única, como aquel martes ejem ejem que no vamos a mencionar jajaja ese día se quedará grabado en nuestros recuerdos de por vida, o cuando te caíste en la empresa que iba todos los días a escondidas a tu casa, los días en el pantano, las vacaciones con mi familia, los viajes en la caravana con la tuya, los viajes a salidas de comer con tus padres, esas citas creadas de repente, la Torre Pelli, la cita elegante con esa falda uff mejor no recuerdo que me pongo a ser golosinoso jajaja, o nuestras primeras navidades juntos en las que quiero hacerte ver otro tipo de navidades. Esas navidades que ves en mi casa esas en las que si importa tu opinión y mucho por que eres una más de la familia.",
           "También quiero recalcar los viajes en el coche en los cuales te canto y nunca dejaré de hacer, por que es lo que de verdad siento que mereces, ser la mujer más feliz del mundo, y se que eso pasará por que voy a dejarme el alma en conseguir casi todos tus sueños, desde el más tonto hasta el más ansiado, se que algunos no se pueden cumplir por que si se cumplen todos seriamos perfectos y no lo somos, bueno tu si eres mi dio-sho-taaaaaaaaaaaaa her-mo-sho-taaaaaaaa y si me dices que eres normal no lo eres y \".\" por que yo lo digo ea.",
           "Ahora si eso es todo lo que hemos pasado ya, ahora queda lo que nos deparé el futuro que no se lo que será, pero se que quiero pasarlo contigo luchando por nuestra casita, por nuestra vida, por casarnos en un futuro no muy lejano, por nuestros futuros hijos, nietos... que vengan, por cuidarnos el uno al otro, por respetarnos, por apoyarnos y sobre por amarnos. Este año 2027 quiero hacer lo más loco del mundo y es hacer la cucharita con marcos jajaja, es broma es broma, lo quiero es;",
-          "VIVIR JUNTO A TI\nCada día, cada sonrisa, cada mirada, cada discusión, cada enfado, cada antojo, cada charla, cada mirada, cada momento y cada recuerdo sea único. Por que estoy junto a ti la mujer de mi vida.",
-          "GRACIAS POR SER TU, TE AMO MI NIÑA."
+          {
+            texto: "VIVIR JUNTO A TI",
+            destacado: true
+          },
+          "Cada día, cada sonrisa, cada mirada, cada discusión, cada enfado, cada antojo, cada charla, cada mirada, cada momento y cada recuerdo sea único. Por que estoy junto a ti la mujer de mi vida.",
+          {
+            texto: "GRACIAS POR SER TU, TE AMO MI NIÑA.",
+            destacado: true
+          }
         ],
         firma: "Firmado: Tu Pupitas."
       }

@@ -373,9 +373,14 @@
       title.textContent = item.carta.titulo;
       modalText.appendChild(title);
 
-      item.carta.parrafos.forEach((paragraphText) => {
+      item.carta.parrafos.forEach((entry) => {
         const paragraph = document.createElement("p");
-        paragraph.textContent = paragraphText;
+        if (typeof entry === "string") {
+          paragraph.textContent = entry;
+        } else if (entry && typeof entry === "object") {
+          paragraph.textContent = entry.texto || "";
+          if (entry.destacado) paragraph.classList.add("is-highlight");
+        }
         modalText.appendChild(paragraph);
       });
 

@@ -1005,6 +1005,18 @@ img {
   margin: 0 0 1.05rem;
 }
 
+.modal__text.is-letter p.is-highlight {
+  margin: 1.5rem 0 0.9rem;
+  color: var(--burdeos);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .modal__text.is-letter .signature {
   margin: 1.6rem 0 0;
   color: var(--burdeos);
@@ -1335,6 +1347,12 @@ img {
 
   .modal__text.is-letter .signature {
     font-size: 2rem;
+  }
+
+  .modal__text.is-letter p.is-highlight {
+    margin: 1.25rem 0 0.8rem;
+    font-size: clamp(1.1rem, 5vw, 1.35rem);
+    letter-spacing: 0.05em;
   }
 
   .modal__gallery {

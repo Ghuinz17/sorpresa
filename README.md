@@ -71,14 +71,15 @@ El día 31 es especial y usa `carta`:
     titulo: "Para ti, en el último día del año",
     parrafos: [
       "Primer párrafo...",
-      "Segundo párrafo con un salto de línea\nque se respeta al mostrarlo."
+      { texto: "FRASE DESTACADA", destacado: true },
+      "Otro párrafo con un salto de línea\nque se respeta al mostrarlo."
     ],
     firma: "Firmado: ..."
   }
 }
 ```
 
-Cada elemento de `parrafos` es un párrafo. Dentro de un párrafo puedes usar `\n` para conservar saltos de línea, como en una carta escrita a mano.
+Cada elemento de `parrafos` puede ser un texto normal o un objeto `{ texto: "...", destacado: true }` para mostrar esa frase más grande, centrada y en color vino. Dentro de un párrafo puedes usar `\n` para conservar saltos de línea, como en una carta escrita a mano.
 
 La galería del día 31 se crea automáticamente con las fotos de los 31 días, en orden: no hace falta repetir las rutas. Al pulsar una miniatura, esa foto se muestra en grande. El título de la galería se cambia con `galeriaTitulo`.
 
