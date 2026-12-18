@@ -6,7 +6,11 @@ Uso:
 
 Genera:
     assets/fotos/foto1.jpg ... foto31.jpg
+    assets/fotos/mini/foto1.jpg ... mini/foto31.jpg
     assets/audio.mp3 (copia del audio original)
+
+Para regenerar solo las miniaturas sin tocar las fotos grandes:
+    python scripts/optimize_images.py --solo-miniaturas
 
 Las fotos originales no se modifican ni se suben a GitHub.
 """
@@ -29,12 +33,15 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = ROOT / "img"
 OUTPUT_DIR = ROOT / "assets" / "fotos"
+THUMB_DIR = OUTPUT_DIR / "mini"
 AUDIO_SOURCE = ROOT / "audio.mp3"
 AUDIO_OUTPUT = ROOT / "assets" / "audio.mp3"
 
 MAX_SIZE = 1600
 QUALITY = 82
 MAX_BYTES = 1_200_000
+THUMB_SIZE = 360
+THUMB_QUALITY = 78
 CREAM = (247, 239, 226, 255)
 PHOTO_RE = re.compile(r"^foto(\d+)\.(png|jpe?g|webp)$", re.IGNORECASE)
 
@@ -123,8 +130,63 @@ def optimize_photo(source: Path, destination: Path, temp_dir: str) -> tuple[int,
         return image.size
 
 
+def create_thumbnail(source: Path, destination: Path) -> tuple[int, int]:
+    with Image.open(source) as opened:
+        image = ImageOps.exif_transpose(opened)
+        image = flatten_to_rgb(image)
+        if max(image.size) > THUMB_SIZE:
+            image.thumbnail((THUMB_SIZE, THUMB_SIZE), Image.Resampling.LANCZOS)
+
+        image.save(
+            destination,
+            "JPEG",
+            quality=THUMB_QUALITY,
+            optimize=True,
+            progressive=True,
+        )
+        return image.size
+
+
+def generate_thumbnails() -> None:
+    THUMB_DIR.mkdir(parents=True, exist_ok=True)
+    total_bytes = 0
+    generated = 0
+    missing: list[int] = []
+
+    for day in range(1, 32):
+        source = OUTPUT_DIR / f"foto{day}.jpg"
+        destination = THUMB_DIR / f"foto{day}.jpg"
+
+        if not source.exists():
+            missing.append(day)
+            continue
+
+        width, height = create_thumbnail(source, destination)
+        size_bytes = destination.stat().st_size
+        total_bytes += size_bytes
+        generated += 1
+        print(
+            f"  miniatura día {day:02d}: {size_bytes / 1024:>5.0f} KB "
+            f"({width}x{height})"
+        )
+
+    print(
+        f"\nMiniaturas: {generated} en {THUMB_DIR.relative_to(ROOT)} "
+        f"({total_bytes / 1024 / 1024:.2f} MB)"
+    )
+    if missing:
+        days = ", ".join(str(day) for day in missing)
+        print(f"  AVISO: faltan fotos optimizadas para los días: {days}")
+
+
 def main() -> None:
     Image.MAX_IMAGE_PIXELS = None
+
+    if "--solo-miniaturas" in sys.argv:
+        generate_thumbnails()
+        print("Listo. Revisa assets/fotos/mini/ antes de subir el repositorio.")
+        return
+
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     (ROOT / "assets").mkdir(parents=True, exist_ok=True)
 
@@ -162,6 +224,9 @@ def main() -> None:
         print(f"\nAudio copiado a {AUDIO_OUTPUT.relative_to(ROOT)}")
     else:
         print("\nAVISO: no se encontró audio.mp3 en la raíz.")
+
+    print("\nGenerando miniaturas para la galería del día 31...")
+    generate_thumbnails()
 
     print(f"\nPeso total de las fotos optimizadas: {total_bytes / 1024 / 1024:.1f} MB")
     print("Listo. Revisa assets/fotos/ antes de subir el repositorio.")

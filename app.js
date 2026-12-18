@@ -24,6 +24,9 @@
   const modalText = document.getElementById("modalText");
   const modalPhoto = document.getElementById("modalPhoto");
   const modalPhotoBlur = document.getElementById("modalPhotoBlur");
+  const modalGallery = document.getElementById("modalGallery");
+  const modalGalleryTitle = document.getElementById("modalGalleryTitle");
+  const modalGalleryGrid = document.getElementById("modalGalleryGrid");
   const modalClose = modal.querySelector(".modal__close");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
@@ -253,6 +256,87 @@
 
   /* ---------- Modal ---------- */
 
+  function thumbPathFor(photo) {
+    if (!photo || !photo.includes("/fotos/")) return photo;
+    return photo.replace("/fotos/", "/fotos/mini/");
+  }
+
+  function clearGallery() {
+    if (!modalGallery || !modalGalleryTitle || !modalGalleryGrid) return;
+    modalGallery.hidden = true;
+    modalGalleryTitle.textContent = "";
+    modalGalleryGrid.replaceChildren();
+  }
+
+  function setModalPhoto(src, alt) {
+    if (modalPhoto.getAttribute("src") === src) {
+      modalPhoto.alt = alt;
+      return;
+    }
+
+    modalPhoto.classList.remove("is-loaded");
+    modalPhoto.onload = () => modalPhoto.classList.add("is-loaded");
+    modalPhoto.onerror = () => modalPhoto.classList.add("is-loaded");
+    modalPhoto.src = src;
+    modalPhoto.alt = alt;
+    modalPhotoBlur.style.backgroundImage = `url("${src}")`;
+  }
+
+  function updateGallerySelection(selectedButton) {
+    if (!modalGalleryGrid) return;
+    modalGalleryGrid.querySelectorAll(".gallery__item").forEach((button) => {
+      const selected = button === selectedButton;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+  }
+
+  function renderGallery(item) {
+    if (!modalGallery || !modalGalleryTitle || !modalGalleryGrid) return;
+
+    clearGallery();
+    const photos = DATA.dias.filter((dayItem) => typeof dayItem.foto === "string" && dayItem.foto);
+    if (!photos.length) return;
+
+    modalGalleryTitle.textContent = item.galeriaTitulo || "Nuestros 31 días";
+
+    const fragment = document.createDocumentFragment();
+    let initialButton = null;
+
+    photos.forEach((dayItem) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gallery__item";
+      button.dataset.photo = dayItem.foto;
+      button.dataset.day = String(dayItem.dia);
+      button.setAttribute("aria-label", `Ver foto del día ${dayItem.dia}`);
+      button.setAttribute("aria-pressed", "false");
+
+      const image = document.createElement("img");
+      image.className = "gallery__thumb";
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = thumbPathFor(dayItem.foto);
+      image.addEventListener("error", () => {
+        if (image.dataset.fallback === "1") return;
+        image.dataset.fallback = "1";
+        image.src = dayItem.foto;
+      });
+
+      button.appendChild(image);
+      fragment.appendChild(button);
+
+      if (dayItem.foto === item.foto) initialButton = button;
+    });
+
+    modalGalleryGrid.appendChild(fragment);
+    modalGallery.hidden = false;
+
+    const selected = initialButton || modalGalleryGrid.querySelector(".gallery__item");
+    if (selected) updateGallerySelection(selected);
+  }
+
   function openModal(day) {
     const index = DATA.dias.findIndex((item) => item.dia === day);
     if (index < 0) return;
@@ -270,12 +354,11 @@
     page.setAttribute("inert", "");
     musicBtn.setAttribute("inert", "");
 
-    modalPhoto.classList.remove("is-loaded");
-    modalPhoto.onload = () => modalPhoto.classList.add("is-loaded");
-    modalPhoto.onerror = () => modalPhoto.classList.add("is-loaded");
-    modalPhoto.src = item.foto;
-    modalPhoto.alt = isLetter ? "Foto de la carta final" : `Foto del día ${item.dia}`;
-    modalPhotoBlur.style.backgroundImage = `url("${item.foto}")`;
+    clearGallery();
+    setModalPhoto(
+      item.foto,
+      isLetter ? "Foto de la carta final" : `Foto del día ${item.dia}`
+    );
 
     modalDay.textContent = isLetter
       ? `Día ${item.dia} · Carta final`
@@ -307,6 +390,8 @@
       });
     }
 
+    if (isLetter) renderGallery(item);
+
     markSeen(item.dia);
     updateModalNav();
     modalContent.scrollTop = 0;
@@ -337,6 +422,7 @@
       modalPhoto.removeAttribute("src");
       modalPhoto.classList.remove("is-loaded");
       modalPhotoBlur.style.backgroundImage = "";
+      clearGallery();
       page.removeAttribute("inert");
       musicBtn.removeAttribute("inert");
       if (card && document.contains(card)) card.focus();
@@ -591,6 +677,15 @@
   modal.addEventListener("click", (event) => {
     if (event.target.closest("[data-close]")) closeModal();
   });
+
+  if (modalGalleryGrid) {
+    modalGalleryGrid.addEventListener("click", (event) => {
+      const button = event.target.closest(".gallery__item");
+      if (!button || !modalGalleryGrid.contains(button)) return;
+      setModalPhoto(button.dataset.photo, `Foto del día ${button.dataset.day}`);
+      updateGallerySelection(button);
+    });
+  }
 
   prevBtn.addEventListener("click", () => navigateModal(-1));
   nextBtn.addEventListener("click", () => navigateModal(1));

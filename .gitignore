@@ -2,6 +2,10 @@
 /img/
 /audio.mp3
 
+# Cartas personales en texto plano (la web usa data.js)
+/*.txt
+!/robots.txt
+
 # Dependencias y archivos temporales
 /node_modules/
 /scripts/__pycache__/

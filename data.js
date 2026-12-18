@@ -7,7 +7,9 @@
      - tipo: "poema" o "frase"
      - foto: ruta de la foto optimizada
      - texto: array con los versos o la frase
-   El día 31 usa "carta" en lugar de "texto".
+   El día 31 usa "carta" en lugar de "texto" y muestra una galería
+   con todas las fotos del calendario en el orden de los días.
+   Dentro de un párrafo puedes usar \n para forzar un salto de línea.
    ============================================================ */
 
 window.CALENDARIO = {
@@ -314,16 +316,18 @@ window.CALENDARIO = {
       dia: 31,
       tipo: "carta",
       foto: "assets/fotos/foto31.jpg",
+      galeriaTitulo: "Nuestros 31 días",
       carta: {
         titulo: "Para ti, en el último día del año",
         parrafos: [
-          "Nos conocimos un día de mayo y desde entonces supe que era algo serio. Todo empezó con un «Un valo?» por Instagram, casi sin querer, y acabó convirtiéndose en la Torre Pelli de noche, en los días de pesca, en los planes de acampada en el lago y en atardeceres que no quería que se acabaran. Estos seis meses contigo me han enseñado que las cosas importantes no siempre llegan haciendo ruido: a veces llegan con un mensaje absurdo y se quedan para siempre.",
-          "Me gusta la persona que eres cuando ríes, pero también la que se queda callada mirando un punto fijo, como si dentro de ti hubiera un mundo que solo tú sabes ver. Me gusta que seas fuerte, aunque a veces no te lo creas. Me gusta que hayas atravesado cosas que no cuentas y que, aun así, sigas teniendo el valor de querer, de quedarte, de construir algo conmigo.",
-          "No quiero ser el que te salva: quiero ser el que se queda mientras te salvas tú. Quiero ser el que te recuerde que no tienes que poder con todo, que los días malos también se comparten, y que quererte no es una meta que haya que alcanzar, sino algo que hago cada día un poco mejor.",
-          "Gracias por estos seis meses, gorti. Gracias por las risas, por los planes, por los silencios y por todas las veces que me has dejado quererte. No sé qué nos traerá el año que viene, pero sí sé que quiero descubrirlo contigo: con más atardeceres, más días de pesca, más noches que se alargan y más «Un valo?» que se convierten en historias.",
-          "Feliz año nuevo, gatete. Ojalá este sea solo el primero de muchos diciembres a tu lado."
+          "Feliz año 2027 mi amor.\nEn primer lugar gracias por darme la oportunidad de amar de verdad, de amar con el corazón. No se en que momento paso tan rápido el tiempo, pero se que contigo es tiempo es oro, es vida.\nY seguramente me pregunte cual es mi propósito de año nuevo y yo diré formar la mejor familia del mundo con mi niña, con mi gorti, contigo. Por que si es lo único que quiero contigo cuidarte, mimarte, ayudarte, apoyarte, ser tu hombro para cuando estas mal, ser el hombre que te proteja con su misma vida, el padre de nuestros niños, tu futuro esposo el que dará todo por verte feliz y contenta. Se que a veces no tengo ganas de levantarme, de seguir, pero al encontrarte al aparecer me diste ese impulso que me falta para estar siempre luchando pase lo que pase seguir y seguir y seguir, tu eres mi motivación eres la mujer que inspira todo lo que hago, la que me da fuerzas, la que me apoya en mis locuras más grandes, y la me ama con su corazón al mismo nivel que yo a ella.",
+          "Día 1 de enero de 2027 quiero recordar nuestros inicios esos primeros contactos que tuvimos, lo que nunca olvidaremos ninguno de los dos el \"Un valo?\" ese mensaje que nos hizo estar aquí y ser quienes somos. Desde entonces cada día fue una aventura alocada y única, como aquel martes ejem ejem que no vamos a mencionar jajaja ese día se quedará grabado en nuestros recuerdos de por vida, o cuando te caíste en la empresa que iba todos los días a escondidas a tu casa, los días en el pantano, las vacaciones con mi familia, los viajes en la caravana con la tuya, los viajes a salidas de comer con tus padres, esas citas creadas de repente, la Torre Pelli, la cita elegante con esa falda uff mejor no recuerdo que me pongo a ser golosinoso jajaja, o nuestras primeras navidades juntos en las que quiero hacerte ver otro tipo de navidades. Esas navidades que ves en mi casa esas en las que si importa tu opinión y mucho por que eres una más de la familia.",
+          "También quiero recalcar los viajes en el coche en los cuales te canto y nunca dejaré de hacer, por que es lo que de verdad siento que mereces, ser la mujer más feliz del mundo, y se que eso pasará por que voy a dejarme el alma en conseguir casi todos tus sueños, desde el más tonto hasta el más ansiado, se que algunos no se pueden cumplir por que si se cumplen todos seriamos perfectos y no lo somos, bueno tu si eres mi dio-sho-taaaaaaaaaaaaa her-mo-sho-taaaaaaaa y si me dices que eres normal no lo eres y \".\" por que yo lo digo ea.",
+          "Ahora si eso es todo lo que hemos pasado ya, ahora queda lo que nos deparé el futuro que no se lo que será, pero se que quiero pasarlo contigo luchando por nuestra casita, por nuestra vida, por casarnos en un futuro no muy lejano, por nuestros futuros hijos, nietos... que vengan, por cuidarnos el uno al otro, por respetarnos, por apoyarnos y sobre por amarnos. Este año 2027 quiero hacer lo más loco del mundo y es hacer la cucharita con marcos jajaja, es broma es broma, lo quiero es;",
+          "VIVIR JUNTO A TI\nCada día, cada sonrisa, cada mirada, cada discusión, cada enfado, cada antojo, cada charla, cada mirada, cada momento y cada recuerdo sea único. Por que estoy junto a ti la mujer de mi vida.",
+          "GRACIAS POR SER TU, TE AMO MI NIÑA."
         ],
-        firma: "Tuyo, Molero."
+        firma: "Firmado: Tu Pupitas."
       }
     }
   ]

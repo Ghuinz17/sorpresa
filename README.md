@@ -10,6 +10,7 @@ styles.css                  Diseño
 app.js                      Desbloqueo por fecha, modal, música y nieve
 data.js                     Poemas, frases y carta final (editable)
 assets/fotos/foto1.jpg…     Fotos optimizadas para la web
+assets/fotos/mini/…         Miniaturas ligeras de la galería del día 31
 assets/audio.mp3            Música de fondo
 scripts/optimize_images.py  Script para regenerar las fotos optimizadas
 favicon.svg
@@ -65,13 +66,21 @@ El día 31 es especial y usa `carta`:
   dia: 31,
   tipo: "carta",
   foto: "assets/fotos/foto31.jpg",
+  galeriaTitulo: "Nuestros 31 días",
   carta: {
     titulo: "Para ti, en el último día del año",
-    parrafos: ["...", "..."],
-    firma: "Tuyo, Molero."
+    parrafos: [
+      "Primer párrafo...",
+      "Segundo párrafo con un salto de línea\nque se respeta al mostrarlo."
+    ],
+    firma: "Firmado: ..."
   }
 }
 ```
+
+Cada elemento de `parrafos` es un párrafo. Dentro de un párrafo puedes usar `\n` para conservar saltos de línea, como en una carta escrita a mano.
+
+La galería del día 31 se crea automáticamente con las fotos de los 31 días, en orden: no hace falta repetir las rutas. Al pulsar una miniatura, esa foto se muestra en grande. El título de la galería se cambia con `galeriaTitulo`.
 
 El desbloqueo se calcula siempre con la hora local del dispositivo.
 
@@ -88,7 +97,13 @@ Si quieres cambiar alguna foto:
 python scripts/optimize_images.py
 ```
 
-El script necesita Pillow (`pip install Pillow`). Si encuentra un HEIC con extensión `.png`, intentará convertirlo con ffmpeg. Genera de nuevo `assets/fotos/foto1.jpg` … `foto31.jpg` y copia `audio.mp3` a `assets/audio.mp3`.
+El script necesita Pillow (`pip install Pillow`). Si encuentra un HEIC con extensión `.png`, intentará convertirlo con ffmpeg. Genera de nuevo `assets/fotos/foto1.jpg` … `foto31.jpg`, crea las miniaturas de `assets/fotos/mini/` y copia `audio.mp3` a `assets/audio.mp3`.
+
+Si solo quieres regenerar las miniaturas (por ejemplo, tras cambiar una foto grande a mano):
+
+```bash
+python scripts/optimize_images.py --solo-miniaturas
+```
 
 También puedes sustituir directamente un archivo de `assets/fotos/` por otro JPG con el mismo nombre.
 
@@ -131,4 +146,5 @@ Cada `git push` actualizará la web automáticamente.
 - La web lleva `noindex, nofollow` y un `robots.txt` que bloquea a los buscadores. El enlace es público para quien lo tenga, pero no aparecerá en Google.
 - El desbloqueo es en el navegador (hora local). No hay servidor ni base de datos.
 - La música empieza al pulsar **Comenzar** y se puede silenciar con el botón flotante.
+- El día 31 muestra la carta y una galería con las 31 fotos; las miniaturas pesan mucho menos y se cargan de forma diferida.
 - El calendario está pensado para diciembre de 2026. Si lo abres después de esa fecha, todas las puertas aparecerán abiertas.
