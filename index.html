@@ -84,7 +84,7 @@
 
       <div class="calendar" id="calendar" aria-label="Calendario de 31 días"></div>
 
-      <p class="calendar-note">Cada puerta se abre a las 00:00, hora local.</p>
+      <p class="calendar-note">Cada puerta se abre a las 00:00, hora local. La carta final se abre a las 00:00 del 1 de enero.</p>
     </section>
 
     <footer class="footer">
@@ -115,7 +115,7 @@
     <div class="modal__card" id="modalCard">
       <button class="modal__close" type="button" data-close aria-label="Cerrar">×</button>
 
-      <div class="modal__media">
+      <div class="modal__media" id="modalMedia">
         <div class="modal__photo-blur" id="modalPhotoBlur" aria-hidden="true"></div>
         <img class="modal__photo" id="modalPhoto" alt="" decoding="async">
       </div>
@@ -124,15 +124,37 @@
         <p class="modal__eyebrow" id="modalDay">Día 1</p>
         <div class="modal__text" id="modalText"></div>
 
-        <div class="modal__gallery" id="modalGallery" aria-labelledby="modalGalleryTitle" hidden>
-          <h3 class="modal__gallery-title" id="modalGalleryTitle"></h3>
-          <div class="modal__gallery-grid" id="modalGalleryGrid"></div>
-        </div>
-
         <div class="modal__nav">
           <button class="modal__nav-btn" id="prevBtn" type="button" aria-label="Día anterior">←</button>
           <button class="modal__nav-btn" id="nextBtn" type="button" aria-label="Día siguiente">→</button>
         </div>
+      </div>
+
+      <!-- Vista álbum: día 31 (carta final) -->
+      <div class="album" id="album" hidden>
+        <div class="album__center" id="albumCenter">
+          <div class="album__header">
+            <p class="modal__eyebrow" id="albumDay">Día 31 · Carta final</p>
+            <h3 class="album__title" id="albumTitle">Nuestros 31 días</h3>
+          </div>
+
+          <div class="album__stage" id="albumStage">
+            <div class="modal__photo-blur" id="albumPhotoBlur" aria-hidden="true"></div>
+            <img class="modal__photo" id="albumPhoto" alt="" decoding="async">
+            <button class="album__photo-btn" id="albumPhotoBtn" type="button" aria-label="Pulsa para leer la carta"></button>
+          </div>
+
+          <p class="album__hint" id="albumHint">Pulsa la foto para leer la carta</p>
+          <div class="album__text modal__text" id="albumText" tabindex="-1" hidden></div>
+
+          <div class="modal__nav album__nav">
+            <button class="modal__nav-btn" id="albumPrevBtn" type="button" aria-label="Día anterior">←</button>
+            <button class="modal__nav-btn" id="albumNextBtn" type="button" aria-label="Día siguiente">→</button>
+          </div>
+        </div>
+
+        <aside class="album__side album__side--left" id="albumLeft" aria-label="Fotos de los días 1 a 15"></aside>
+        <aside class="album__side album__side--right" id="albumRight" aria-label="Fotos de los días 16 a 30"></aside>
       </div>
     </div>
   </div>

@@ -1,6 +1,6 @@
 # Para Silvia
 
-Calendario de adviento personalizado: 31 días de poemas y frases, con una carta final el 31 de diciembre. Cada puerta se abre automáticamente a las 00:00 (hora local) del día correspondiente.
+Calendario de adviento personalizado: 31 días de poemas y frases, con una carta final el 31 de diciembre. Las puertas 1–30 se abren automáticamente a las 00:00 (hora local) de su día correspondiente; la carta final (día 31) se abre a las 00:00 del 1 de enero siguiente.
 
 ## Estructura
 
@@ -81,7 +81,7 @@ El día 31 es especial y usa `carta`:
 
 Cada elemento de `parrafos` puede ser un texto normal o un objeto `{ texto: "...", destacado: true }` para mostrar esa frase más grande, centrada y en color vino. Dentro de un párrafo puedes usar `\n` para conservar saltos de línea, como en una carta escrita a mano.
 
-La galería del día 31 se crea automáticamente con las fotos de los 31 días, en orden: no hace falta repetir las rutas. Al pulsar una miniatura, esa foto se muestra en grande. El título de la galería se cambia con `galeriaTitulo`.
+El álbum del día 31 se crea automáticamente con las fotos de los 31 días: la foto principal (día 31) aparece en el centro y las otras 30 se reparten en dos columnas, 15 a la izquierda (días 1–15) y 15 a la derecha (días 16–30). Al abrir el día 31 la carta está oculta: hay que pulsar la foto principal para leerla. Al pulsar una miniatura, esa foto pasa al centro con su poema o frase debajo, y la foto que estaba en el centro ocupa su hueco (así se puede volver a pulsar la foto 31). El título del álbum se cambia con `galeriaTitulo`.
 
 El desbloqueo se calcula siempre con la hora local del dispositivo.
 
@@ -158,5 +158,5 @@ Cada `git push` actualizará la web automáticamente.
 - La web lleva `noindex, nofollow` y un `robots.txt` que bloquea a los buscadores. El enlace es público para quien lo tenga, pero no aparecerá en Google.
 - El desbloqueo es en el navegador (hora local). No hay servidor ni base de datos.
 - La música empieza al pulsar **Comenzar** y se puede silenciar con el botón flotante.
-- El día 31 muestra la carta y una galería con las 31 fotos; las miniaturas pesan mucho menos y se cargan de forma diferida.
-- El calendario está pensado para diciembre de 2026. Si lo abres después de esa fecha, todas las puertas aparecerán abiertas.
+- El día 31 muestra un álbum con la foto principal en el centro y las otras 30 fotos en dos columnas (15 a cada lado); al pulsar la foto principal se lee la carta y al pulsar una miniatura se muestra esa foto con su texto. Las miniaturas pesan mucho menos y se cargan de forma diferida.
+- El calendario está pensado para diciembre de 2026. La puerta 31 (carta final) se abre a las 00:00 del 1 de enero de 2027; a partir de ese momento todas las puertas aparecen abiertas.

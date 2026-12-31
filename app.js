@@ -19,17 +19,29 @@
   const musicBtn = document.getElementById("musicBtn");
   const music = document.getElementById("music");
   const modal = document.getElementById("modal");
+  const modalCard = document.getElementById("modalCard");
+  const modalMedia = document.getElementById("modalMedia");
   const modalContent = document.getElementById("modalContent");
   const modalDay = document.getElementById("modalDay");
   const modalText = document.getElementById("modalText");
   const modalPhoto = document.getElementById("modalPhoto");
   const modalPhotoBlur = document.getElementById("modalPhotoBlur");
-  const modalGallery = document.getElementById("modalGallery");
-  const modalGalleryTitle = document.getElementById("modalGalleryTitle");
-  const modalGalleryGrid = document.getElementById("modalGalleryGrid");
+  const album = document.getElementById("album");
+  const albumLeft = document.getElementById("albumLeft");
+  const albumRight = document.getElementById("albumRight");
+  const albumCenter = document.getElementById("albumCenter");
+  const albumDay = document.getElementById("albumDay");
+  const albumTitle = document.getElementById("albumTitle");
+  const albumPhoto = document.getElementById("albumPhoto");
+  const albumPhotoBlur = document.getElementById("albumPhotoBlur");
+  const albumPhotoBtn = document.getElementById("albumPhotoBtn");
+  const albumHint = document.getElementById("albumHint");
+  const albumText = document.getElementById("albumText");
   const modalClose = modal.querySelector(".modal__close");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const albumPrevBtn = document.getElementById("albumPrevBtn");
+  const albumNextBtn = document.getElementById("albumNextBtn");
   const toast = document.getElementById("toast");
   const previewBadge = document.getElementById("previewBadge");
   const snowCanvas = document.getElementById("snow");
@@ -40,6 +52,7 @@
 
   const YEAR = Number(DATA.anio) || new Date().getFullYear();
   const TOTAL = DATA.dias.length;
+  const LETTER_DAY = (DATA.dias.find((item) => item.tipo === "carta") || { dia: TOTAL }).dia;
   const TITLE = DATA.titulo || "Para Silvia";
   const SUBTITLE = DATA.subtitulo || "31 días de poemas y frases para ti";
   const MUSIC_SRC = DATA.musica || "assets/audio.mp3";
@@ -68,6 +81,7 @@
   /* ---------- Estado ---------- */
 
   let currentIndex = -1;
+  let albumState = null;
   let lastDayKey = dayKey(new Date());
   let toastTimer = null;
   let closeTimer = null;
@@ -96,6 +110,10 @@
   }
 
   function unlockDate(day) {
+    // La carta final (día 31) se abre a las 00:00 del 1 de enero siguiente.
+    if (day === LETTER_DAY) {
+      return new Date(YEAR + 1, 0, 1, 0, 0, 0, 0);
+    }
     return new Date(YEAR, 11, day, 0, 0, 0, 0);
   }
 
@@ -141,7 +159,7 @@
     DATA.dias.forEach((item) => {
       const unlocked = isUnlocked(item.dia);
       const isLetter = item.tipo === "carta";
-      const today = isToday(item.dia);
+      const today = isToday(item.dia) && unlocked;
       const hasSeen = unlocked && !isLetter && seen.has(item.dia);
       const card = document.createElement("button");
 
@@ -231,8 +249,9 @@
       return;
     }
 
-    countdownEl.innerHTML =
-      `La puerta del día ${next.dia} se abre en <strong>${formatCountdown(diff)}</strong>`;
+    const what =
+      next.tipo === "carta" ? `La carta final (día ${next.dia})` : `La puerta del día ${next.dia}`;
+    countdownEl.innerHTML = `${what} se abre en <strong>${formatCountdown(diff)}</strong>`;
   }
 
   function handleCardClick(item, card) {
@@ -251,7 +270,11 @@
       month: "long",
       year: "numeric"
     });
-    showToast(`Todavía no es el día. La puerta del día ${item.dia} se abre el ${dateText}.`);
+    if (item.tipo === "carta") {
+      showToast(`La carta final se abre el ${dateText} a las 00:00.`);
+    } else {
+      showToast(`Todavía no es el día. La puerta del día ${item.dia} se abre el ${dateText}.`);
+    }
   }
 
   /* ---------- Modal ---------- */
@@ -261,80 +284,216 @@
     return photo.replace("/fotos/", "/fotos/mini/");
   }
 
-  function clearGallery() {
-    if (!modalGallery || !modalGalleryTitle || !modalGalleryGrid) return;
-    modalGallery.hidden = true;
-    modalGalleryTitle.textContent = "";
-    modalGalleryGrid.replaceChildren();
-  }
-
-  function setModalPhoto(src, alt) {
-    if (modalPhoto.getAttribute("src") === src) {
-      modalPhoto.alt = alt;
+  function setImageSource(image, blur, src, alt) {
+    blur.style.backgroundImage = `url("${src}")`;
+    if (image.getAttribute("src") === src) {
+      image.alt = alt;
+      image.classList.add("is-loaded");
       return;
     }
 
-    modalPhoto.classList.remove("is-loaded");
-    modalPhoto.onload = () => modalPhoto.classList.add("is-loaded");
-    modalPhoto.onerror = () => modalPhoto.classList.add("is-loaded");
-    modalPhoto.src = src;
-    modalPhoto.alt = alt;
-    modalPhotoBlur.style.backgroundImage = `url("${src}")`;
+    image.classList.remove("is-loaded");
+    image.onload = () => image.classList.add("is-loaded");
+    image.onerror = () => image.classList.add("is-loaded");
+    image.src = src;
+    image.alt = alt;
   }
 
-  function updateGallerySelection(selectedButton) {
-    if (!modalGalleryGrid) return;
-    modalGalleryGrid.querySelectorAll(".gallery__item").forEach((button) => {
-      const selected = button === selectedButton;
-      button.classList.toggle("is-selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-    });
+  function setModalPhoto(src, alt) {
+    setImageSource(modalPhoto, modalPhotoBlur, src, alt);
   }
 
-  function renderGallery(item) {
-    if (!modalGallery || !modalGalleryTitle || !modalGalleryGrid) return;
+  function setAlbumPhoto(src, alt) {
+    setImageSource(albumPhoto, albumPhotoBlur, src, alt);
+  }
 
-    clearGallery();
-    const photos = DATA.dias.filter((dayItem) => typeof dayItem.foto === "string" && dayItem.foto);
-    if (!photos.length) return;
+  function renderContent(container, item) {
+    const isLetter = item.tipo === "carta";
+    container.classList.toggle("is-letter", isLetter);
+    container.replaceChildren();
 
-    modalGalleryTitle.textContent = item.galeriaTitulo || "Nuestros 31 días";
+    if (isLetter && item.carta) {
+      const title = document.createElement("h2");
+      title.textContent = item.carta.titulo;
+      container.appendChild(title);
 
-    const fragment = document.createDocumentFragment();
-    let initialButton = null;
-
-    photos.forEach((dayItem) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "gallery__item";
-      button.dataset.photo = dayItem.foto;
-      button.dataset.day = String(dayItem.dia);
-      button.setAttribute("aria-label", `Ver foto del día ${dayItem.dia}`);
-      button.setAttribute("aria-pressed", "false");
-
-      const image = document.createElement("img");
-      image.className = "gallery__thumb";
-      image.alt = "";
-      image.loading = "lazy";
-      image.decoding = "async";
-      image.src = thumbPathFor(dayItem.foto);
-      image.addEventListener("error", () => {
-        if (image.dataset.fallback === "1") return;
-        image.dataset.fallback = "1";
-        image.src = dayItem.foto;
+      item.carta.parrafos.forEach((entry) => {
+        const paragraph = document.createElement("p");
+        if (typeof entry === "string") {
+          paragraph.textContent = entry;
+        } else if (entry && typeof entry === "object") {
+          paragraph.textContent = entry.texto || "";
+          if (entry.destacado) paragraph.classList.add("is-highlight");
+        }
+        container.appendChild(paragraph);
       });
 
-      button.appendChild(image);
-      fragment.appendChild(button);
+      const signature = document.createElement("p");
+      signature.className = "signature";
+      signature.textContent = item.carta.firma;
+      container.appendChild(signature);
+    } else if (Array.isArray(item.texto)) {
+      item.texto.forEach((line, lineIndex) => {
+        if (lineIndex > 0) container.appendChild(document.createElement("br"));
+        container.appendChild(document.createTextNode(line));
+      });
+    }
+  }
 
-      if (dayItem.foto === item.foto) initialButton = button;
+  function albumDataFor(day) {
+    return DATA.dias.find((item) => item.dia === day) || null;
+  }
+
+  function updateAlbumHeader(item) {
+    albumDay.textContent =
+      item.tipo === "carta"
+        ? `Día ${item.dia} · Carta final`
+        : `Día ${item.dia} · ${item.tipo === "poema" ? "Poema" : "Frase"}`;
+  }
+
+  function createAlbumItem(item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "album__item";
+    button.dataset.day = String(item.dia);
+    button.dataset.photo = item.foto;
+    button.setAttribute("aria-label", `Ver foto del día ${item.dia}`);
+
+    const image = document.createElement("img");
+    image.className = "album__thumb";
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.src = thumbPathFor(item.foto);
+    image.addEventListener("error", () => {
+      if (image.dataset.fallback === "1") return;
+      const current = button.dataset.photo;
+      if (!current) return;
+      image.dataset.fallback = "1";
+      image.src = current;
     });
 
-    modalGalleryGrid.appendChild(fragment);
-    modalGallery.hidden = false;
+    button.appendChild(image);
+    return button;
+  }
 
-    const selected = initialButton || modalGalleryGrid.querySelector(".gallery__item");
-    if (selected) updateGallerySelection(selected);
+  function updateAlbumItem(button, item) {
+    button.dataset.day = String(item.dia);
+    button.dataset.photo = item.foto;
+    button.setAttribute("aria-label", `Ver foto del día ${item.dia}`);
+    const image = button.querySelector("img");
+    if (image) {
+      image.dataset.fallback = "";
+      image.src = thumbPathFor(item.foto);
+    }
+  }
+
+  function updateAlbumPhotoButton(item) {
+    if (!albumPhotoBtn) return;
+    const canReveal = Boolean(
+      item && item.tipo === "carta" && albumState && !albumState.letterRevealed
+    );
+    albumPhotoBtn.disabled = !canReveal;
+    albumPhotoBtn.classList.toggle("is-active", canReveal);
+    if (canReveal) {
+      albumPhotoBtn.setAttribute(
+        "aria-label",
+        `Foto del día ${item.dia}: pulsa para leer la carta`
+      );
+    } else if (item) {
+      albumPhotoBtn.setAttribute("aria-label", `Foto del día ${item.dia}`);
+    } else {
+      albumPhotoBtn.setAttribute("aria-label", "Foto principal");
+    }
+  }
+
+  function renderAlbum(item) {
+    modalMedia.hidden = true;
+    modalContent.hidden = true;
+    album.hidden = false;
+    modalCard.classList.add("is-album");
+    modal.setAttribute("aria-labelledby", "albumDay");
+
+    albumTitle.textContent = item.galeriaTitulo || "Nuestros 31 días";
+    albumState = { selectedDay: item.dia, letterRevealed: false };
+
+    const others = DATA.dias.filter((dayItem) => dayItem.dia !== item.dia);
+    albumLeft.replaceChildren(...others.slice(0, 15).map(createAlbumItem));
+    albumRight.replaceChildren(...others.slice(15, 30).map(createAlbumItem));
+
+    updateAlbumHeader(item);
+    setAlbumPhoto(item.foto, `Foto del día ${item.dia}`);
+
+    albumText.replaceChildren();
+    albumText.classList.remove("is-letter");
+    albumText.hidden = true;
+    albumHint.hidden = false;
+    albumHint.textContent = "Pulsa la foto para leer la carta";
+    updateAlbumPhotoButton(item);
+    albumCenter.scrollTop = 0;
+  }
+
+  function resetAlbum() {
+    albumState = null;
+    album.hidden = true;
+    modalCard.classList.remove("is-album");
+    modalMedia.hidden = false;
+    modalContent.hidden = false;
+    modal.setAttribute("aria-labelledby", "modalDay");
+
+    albumLeft.replaceChildren();
+    albumRight.replaceChildren();
+    albumText.replaceChildren();
+    albumText.classList.remove("is-letter");
+    albumText.hidden = true;
+    albumHint.hidden = false;
+    albumPhoto.removeAttribute("src");
+    albumPhoto.alt = "";
+    albumPhoto.classList.remove("is-loaded");
+    albumPhotoBlur.style.backgroundImage = "";
+    updateAlbumPhotoButton(null);
+  }
+
+  function revealLetter() {
+    if (!albumState || albumState.letterRevealed) return;
+    const item = albumDataFor(albumState.selectedDay);
+    if (!item || item.tipo !== "carta") return;
+    albumState.letterRevealed = true;
+    renderContent(albumText, item);
+    albumText.hidden = false;
+    albumHint.hidden = true;
+    updateAlbumPhotoButton(item);
+    albumText.focus({ preventScroll: true });
+  }
+
+  function selectAlbumDay(day) {
+    if (!albumState || day === albumState.selectedDay) return;
+    const nextItem = albumDataFor(day);
+    const previousItem = albumDataFor(albumState.selectedDay);
+    if (!nextItem || !previousItem) return;
+
+    const slot = album.querySelector(`.album__side .album__item[data-day="${day}"]`);
+    if (slot) updateAlbumItem(slot, previousItem);
+
+    albumState.selectedDay = day;
+    albumState.letterRevealed = nextItem.tipo === "carta";
+
+    updateAlbumHeader(nextItem);
+    setAlbumPhoto(nextItem.foto, `Foto del día ${nextItem.dia}`);
+    renderContent(albumText, nextItem);
+    albumText.hidden = false;
+    albumHint.hidden = true;
+    updateAlbumPhotoButton(nextItem);
+    albumCenter.scrollTop = 0;
+  }
+
+  function openStandardModal(item) {
+    resetAlbum();
+    setModalPhoto(item.foto, `Foto del día ${item.dia}`);
+    modalDay.textContent = `Día ${item.dia} · ${item.tipo === "poema" ? "Poema" : "Frase"}`;
+    modalContent.classList.remove("is-letter");
+    renderContent(modalText, item);
+    modalContent.scrollTop = 0;
   }
 
   function openModal(day) {
@@ -354,52 +513,14 @@
     page.setAttribute("inert", "");
     musicBtn.setAttribute("inert", "");
 
-    clearGallery();
-    setModalPhoto(
-      item.foto,
-      isLetter ? "Foto de la carta final" : `Foto del día ${item.dia}`
-    );
-
-    modalDay.textContent = isLetter
-      ? `Día ${item.dia} · Carta final`
-      : `Día ${item.dia} · ${item.tipo === "poema" ? "Poema" : "Frase"}`;
-
-    modalContent.classList.toggle("is-letter", isLetter);
-    modalText.classList.toggle("is-letter", isLetter);
-    modalText.replaceChildren();
-
-    if (isLetter && item.carta) {
-      const title = document.createElement("h2");
-      title.textContent = item.carta.titulo;
-      modalText.appendChild(title);
-
-      item.carta.parrafos.forEach((entry) => {
-        const paragraph = document.createElement("p");
-        if (typeof entry === "string") {
-          paragraph.textContent = entry;
-        } else if (entry && typeof entry === "object") {
-          paragraph.textContent = entry.texto || "";
-          if (entry.destacado) paragraph.classList.add("is-highlight");
-        }
-        modalText.appendChild(paragraph);
-      });
-
-      const signature = document.createElement("p");
-      signature.className = "signature";
-      signature.textContent = item.carta.firma;
-      modalText.appendChild(signature);
-    } else if (Array.isArray(item.texto)) {
-      item.texto.forEach((line, lineIndex) => {
-        if (lineIndex > 0) modalText.appendChild(document.createElement("br"));
-        modalText.appendChild(document.createTextNode(line));
-      });
+    if (isLetter) {
+      renderAlbum(item);
+    } else {
+      openStandardModal(item);
     }
-
-    if (isLetter) renderGallery(item);
 
     markSeen(item.dia);
     updateModalNav();
-    modalContent.scrollTop = 0;
 
     window.requestAnimationFrame(() => {
       modal.classList.add("is-open");
@@ -427,7 +548,9 @@
       modalPhoto.removeAttribute("src");
       modalPhoto.classList.remove("is-loaded");
       modalPhotoBlur.style.backgroundImage = "";
-      clearGallery();
+      modalText.replaceChildren();
+      modalContent.classList.remove("is-letter");
+      resetAlbum();
       page.removeAttribute("inert");
       musicBtn.removeAttribute("inert");
       if (card && document.contains(card)) card.focus();
@@ -442,8 +565,14 @@
   }
 
   function updateModalNav() {
-    prevBtn.disabled = findUnlockedIndex(-1) === -1;
-    nextBtn.disabled = findUnlockedIndex(1) === -1;
+    const prevDisabled = findUnlockedIndex(-1) === -1;
+    const nextDisabled = findUnlockedIndex(1) === -1;
+    [prevBtn, albumPrevBtn].forEach((button) => {
+      if (button) button.disabled = prevDisabled;
+    });
+    [nextBtn, albumNextBtn].forEach((button) => {
+      if (button) button.disabled = nextDisabled;
+    });
   }
 
   function navigateModal(direction) {
@@ -683,17 +812,26 @@
     if (event.target.closest("[data-close]")) closeModal();
   });
 
-  if (modalGalleryGrid) {
-    modalGalleryGrid.addEventListener("click", (event) => {
-      const button = event.target.closest(".gallery__item");
-      if (!button || !modalGalleryGrid.contains(button)) return;
-      setModalPhoto(button.dataset.photo, `Foto del día ${button.dataset.day}`);
-      updateGallerySelection(button);
+  if (album) {
+    album.addEventListener("click", (event) => {
+      const button = event.target.closest(".album__side .album__item");
+      if (!button || !album.contains(button)) return;
+      selectAlbumDay(Number(button.dataset.day));
+    });
+  }
+
+  if (albumPhotoBtn) {
+    albumPhotoBtn.addEventListener("click", () => {
+      if (!albumState) return;
+      const item = albumDataFor(albumState.selectedDay);
+      if (item && item.tipo === "carta" && !albumState.letterRevealed) revealLetter();
     });
   }
 
   prevBtn.addEventListener("click", () => navigateModal(-1));
   nextBtn.addEventListener("click", () => navigateModal(1));
+  if (albumPrevBtn) albumPrevBtn.addEventListener("click", () => navigateModal(-1));
+  if (albumNextBtn) albumNextBtn.addEventListener("click", () => navigateModal(1));
 
   document.addEventListener("keydown", (event) => {
     if (modal.hidden) return;
@@ -717,9 +855,11 @@
     }
 
     if (event.key === "Tab") {
-      const focusable = modal.querySelectorAll(
-        'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
+      const focusable = Array.from(
+        modal.querySelectorAll(
+          'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
       if (!focusable.length) return;
 
       const first = focusable[0];
